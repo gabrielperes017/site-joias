@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastrar Produto - Rafa Joias Folheadas</title>
+
+  <link rel="stylesheet" href="/css/cadastroProduto.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="card-custom">
+    <div class="card-img">
+      <img id="preview" src="/img/esquerda.jpeg" alt="Pré-visualização do produto">
+    </div>
+
+    <div class="form-container">
+      <img src="/img/logo branca.jpg" alt="Logo da Rafa Joias" class="logo">
+      <h2>Cadastrar Produto</h2>
+
+      <form id="produto-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="produto_nome">Nome do produto</label>
+          <input type="text" name="produto_nome" id="produto_nome" class="form-control"
+                 placeholder="Ex: Colar Coração Folheado" maxlength="120" required>
+        </div>
+
+        <div class="form-group">
+          <label for="produto_preco">Preço (R$)</label>
+          <input type="number" name="produto_preco" id="produto_preco" class="form-control"
+                 placeholder="0,00" step="0.01" min="0" required>
+        </div>
+
+        <div class="form-group">
+          <label for="quantidade">Quantidade em estoque</label>
+          <input type="number" name="quantidade" id="quantidade" class="form-control"
+                 placeholder="0" min="0" step="1" required>
+        </div>
+
+        <div class="form-group">
+          <label for="produto_img">Imagem do produto</label>
+          <input type="file" name="produto_img" id="produto_img" class="form-control-file"
+                 accept="image/*" required>
+        </div>
+
+        <button type="submit" id="submit" class="btn btn-block font-weight-bold">Cadastrar produto</button>
+
+        <div class="login-link mt-3">
+          <a href="/">Voltar para a loja</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // Pré-visualização da imagem
+  const inputImg = document.getElementById('produto_img');
+  const preview  = document.getElementById('preview');
+  inputImg.addEventListener('change', () => {
+    const f = inputImg.files[0];
+    if (f) preview.src = URL.createObjectURL(f);
+  });
+
+  // Envio do formulário
+  document.getElementById('produto-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const fd = new FormData();
+    fd.append('produto_nome',  document.getElementById('produto_nome').value.trim());
+    fd.append('produto_preco', document.getElementById('produto_preco').value);
+    fd.append('quantidade',    document.getElementById('quantidade').value);
+    fd.append('produto_img',   inputImg.files[0]);
+
+    try {
+      const resp = await fetch('http://localhost:3000/api/produtos', {
+        method: 'POST',
+        credentials: 'include', // envia cookie JWT
+        body: fd
+      });
+      const data = await resp.json();
+      alert(data.message || 'Produto cadastrado!');
+      if (resp.ok) {
+        e.target.reset();
+        preview.src = '/img/esquerda.jpeg';
+      }
+    } catch (err) {
+      console.error('Erro ao cadastrar produto:', err);
+      alert('Erro ao conectar com o servidor.');
+    }
+  });
+</script>
+</body>
+</html>
